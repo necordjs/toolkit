@@ -72,8 +72,8 @@
 		"nestjs-otel": "^8.1.1"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "21.2.4",
-		"@commitlint/config-angular": "21.2.4",
+		"@commitlint/cli": "21.3.0",
+		"@commitlint/config-angular": "21.3.0",
 		"@nestjs/testing": "12.6.3",
 		"@release-it/conventional-changelog": "^12.0.2",
 		"@types/node": "26.6.11",
@@ -82,7 +82,7 @@
 		"eslint-plugin-perfectionist": "5.14.0",
 		"eslint-plugin-prettier": "5.5.7",
 		"husky": "9.1.7",
-		"lint-staged": "17.6.2",
+		"lint-staged": "17.6.3",
 		"oxlint": "1.95.0",
 		"oxlint-tsgolint": "7.0.2009",
 		"prettier": "3.10.1",
