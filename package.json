@@ -82,7 +82,7 @@
 		"eslint-plugin-perfectionist": "5.14.0",
 		"eslint-plugin-prettier": "5.5.7",
 		"husky": "9.1.7",
-		"lint-staged": "17.6.3",
+		"lint-staged": "17.7.0",
 		"oxlint": "1.96.0",
 		"oxlint-tsgolint": "7.0.2009",
 		"prettier": "3.10.2",
