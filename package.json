@@ -60,7 +60,7 @@
 		"@opentelemetry/instrumentation-nestjs-core": "^0.73.1",
 		"@opentelemetry/instrumentation-runtime-node": "^0.39.1",
 		"@opentelemetry/sdk-node": "0.302.0",
-		"@sentry/cli": "^4.3.0",
+		"@sentry/cli": "^4.6.0",
 		"@sentry/nestjs": "^11.23.0",
 		"@sentry/opentelemetry": "^11.23.0",
 		"@sentry/profiling-node": "^11.23.0",
