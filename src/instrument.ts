@@ -3,8 +3,8 @@ import {
 	getResourceDetectors
 } from '@opentelemetry/auto-instrumentations-node';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
-import { SentryPropagator, SentrySampler, SentrySpanProcessor } from '@sentry/opentelemetry';
 import { RuntimeNodeInstrumentation } from '@opentelemetry/instrumentation-runtime-node';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { nodeProfilingIntegration } from '@sentry/profiling-node';
@@ -15,11 +15,12 @@ import { Logger } from '@nestjs/common';
 const logger = new Logger('OpenTelemetry');
 const version = process.env.npm_package_version;
 
-const sentryClient = Sentry.init({
+Sentry.init({
 	dsn: process.env.SENTRY_DSN,
 	release: `toolkit@${version}`,
-	skipOpenTelemetrySetup: true,
 	integrations: [
+		// OpenTelemetry owns tracing; attach Sentry events to the active OTel span
+		Sentry.openTelemetryIntegration(),
 		// Add our Profiling integration
 		nodeProfilingIntegration(),
 		Sentry.httpIntegration(),
@@ -28,17 +29,16 @@ const sentryClient = Sentry.init({
 		Sentry.onUnhandledRejectionIntegration(),
 		Sentry.consoleLoggingIntegration({ levels: ['log', 'warn', 'error'] })
 	],
-	enableLogs: true,
-
-	// Add Tracing by setting tracesSampleRate
-	// We recommend adjusting this value in production
-	tracesSampleRate: 1.0,
-
 	// Set sampling rate for profiling
 	// This is relative to tracesSampleRate
 	profileSessionSampleRate: 1.0,
 	profileLifecycle: 'manual'
 });
+
+// Spans are exported to Sentry over OTLP (Sentry v11 no longer ships a span processor/sampler)
+const sentryOtlpEndpoint = process.env.SENTRY_DSN
+	? Sentry.getOtlpTracesEndpoint(process.env.SENTRY_DSN)
+	: undefined;
 
 const metricReader = new PrometheusExporter({ port: 8081 }, () =>
 	logger.log('Prometheus scrape endpoint started on port 8081')
@@ -62,13 +62,8 @@ export const otelSDK = new NodeSDK({
 	metricReaders: [metricReader],
 	instrumentations,
 	resourceDetectors: getResourceDetectors(),
-	sampler: sentryClient ? new SentrySampler(sentryClient) : undefined,
-	spanProcessors: [new SentrySpanProcessor()],
-	textMapPropagator: new SentryPropagator(),
-	contextManager: new Sentry.SentryContextManager()
+	traceExporter: sentryOtlpEndpoint ? new OTLPTraceExporter(sentryOtlpEndpoint) : undefined
 });
-
-Sentry.validateOpenTelemetrySetup();
 
 // You can also use the shutdown method to gracefully shut down the SDK before process shutdown
 // or on some operating system signal.
