@@ -40,7 +40,8 @@ const sentryOtlpEndpoint = process.env.SENTRY_DSN
 	? Sentry.getOtlpTracesEndpoint(process.env.SENTRY_DSN)
 	: undefined;
 
-const metricReader = new PrometheusExporter({ port: 8081 }, () =>
+// The exporter listens on localhost by default, out of reach for a scraper outside the container
+const metricReader = new PrometheusExporter({ host: '0.0.0.0', port: 8081 }, () =>
 	logger.log('Prometheus scrape endpoint started on port 8081')
 );
 
