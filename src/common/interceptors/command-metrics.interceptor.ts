@@ -1,12 +1,10 @@
-import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { NecordExecutionContext, SlashCommandContext } from 'necord';
 import { MetricService } from 'nestjs-otel';
 import { Observable, tap } from 'rxjs';
 
 @Injectable()
 export class CommandMetricsInterceptor implements NestInterceptor {
-	private readonly logger: Logger = new Logger(CommandMetricsInterceptor.name);
-
 	private readonly commandExecutionCounter = this.metricService.getCounter(
 		'discord_command_execution_total',
 		{
